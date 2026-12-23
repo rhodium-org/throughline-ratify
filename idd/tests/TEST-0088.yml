@@ -1,0 +1,23 @@
+uid: TEST-0088
+type: test
+status: proposed
+title: 'Tests of SR-0101: the candidates can also be ordered by name or by number
+  of items, and any order can be reversed'
+text: The shipped pytest suite checks SR-0101 with the test functions this item lists.
+normative: false
+links:
+- target: SR-0101
+  type: verifies
+  stamp: sha256:b79d64a7653b9746f78e9d7c876becb1c1fa6392f79e454d0a4b69cd23e92fb7
+attrs:
+  checks: |-
+    tests/test_picker_orders_and_completeness.py::test_by_name_ignores_case_and_the_path
+    tests/test_picker_orders_and_completeness.py::test_by_items_puts_the_largest_graph_first
+    tests/test_picker_orders_and_completeness.py::test_ties_are_by_path_in_either_direction
+    tests/test_picker_orders_and_completeness.py::test_a_graph_with_no_figure_comes_last_in_either_direction
+    tests/test_picker_orders_and_completeness.py::test_reversing_turns_the_list_round_and_keeps_the_highlight
+    tests/test_picker_orders_and_completeness.py::test_each_order_starts_in_its_own_direction
+    tests/test_picker_orders_and_completeness.py::test_the_direction_survives_a_change_on_disk_and_a_reload
+    tests/test_picker_orders_and_completeness.py::test_the_direction_is_kept_for_the_sitting
+    tests/test_picker_orders_and_completeness.py::test_the_footer_names_the_reverse_key
+  origin: ai

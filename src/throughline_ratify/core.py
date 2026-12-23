@@ -396,6 +396,18 @@ class Candidate:
             return 0
         return self.gradable - self.ratified
 
+    @property
+    def percent_left(self) -> int | None:
+        """The share of its items still to be signed, as a whole percentage, or
+        ``None`` where it has no figure or no item to sign. Never 0 while one is
+        outstanding, nor 100 while one is signed: rounding must not call a graph
+        finished, or untouched, that is not (SR-0102)."""
+        if not self.gradable or self.ratified is None:
+            return None
+        if self.outstanding in (0, self.gradable):
+            return 100 if self.outstanding else 0
+        return min(99, max(1, round(100 * self.outstanding / self.gradable)))
+
 
 class AmbiguousProjectError(RatifierError):
     """More than one graph lies beneath the given path, so which to open is the
@@ -626,7 +638,10 @@ def _relative_label(root: Path, base: Path | None) -> str:
 # (SR-0026): a project able to name its own would decide which of a reviewer's
 # graphs they saw first, and the assistant would then hold an account of the
 # project that tl does not share.
-PICKER_SORTS = ("path", "outstanding", "recent")
+PICKER_SORTS = ("path", "outstanding", "recent", "name", "items")
+
+# The orders that start with the largest first; the others start ascending (SR-0101).
+_LARGEST_FIRST = frozenset({"outstanding", "recent", "items"})
 
 
 def _latest_change(project: Project) -> float:
@@ -824,16 +839,40 @@ def _first_line(message: str) -> str:
     return message.strip().splitlines()[0] if message.strip() else "could not be read"
 
 
-def sort_candidates(candidates: list[Candidate], sort: str) -> list[Candidate]:
-    """``candidates`` in the order ``sort`` names (SR-0052), leaving the argument
-    alone. Every order falls back to the path, so the list is fully determined and
-    does not shuffle between two graphs that tie."""
-    by_path = sorted(candidates, key=lambda c: c.rel)
-    if sort == "outstanding":
-        return sorted(by_path, key=lambda c: -c.outstanding)
+def starts_descending(sort: str) -> bool:
+    """The direction the order ``sort`` starts in when it is chosen (SR-0101)."""
+    return sort in _LARGEST_FIRST
+
+
+def _sort_figure(candidate: Candidate, sort: str):
+    """What the order ``sort`` compares, or ``None`` where the candidate has none
+    to offer: it could not be read, or has not been yet."""
+    if sort == "name":
+        return candidate.name.casefold()
     if sort == "recent":
-        return sorted(by_path, key=lambda c: -c.modified)
-    return by_path
+        return candidate.modified or None
+    if sort in ("outstanding", "items"):
+        if candidate.gradable is None:
+            return None
+        return candidate.outstanding if sort == "outstanding" else candidate.gradable
+    return candidate.rel
+
+
+def sort_candidates(candidates: list[Candidate], sort: str,
+                    descending: bool | None = None) -> list[Candidate]:
+    """``candidates`` in the order ``sort`` names (SR-0052), leaving the argument
+    alone, in the direction given or else the one that order starts in (SR-0101).
+    In either direction ties fall back to the path ascending, so the list does not
+    shuffle, and a candidate with no figure to compare comes last, so a broken
+    graph never heads the list."""
+    if descending is None:
+        descending = starts_descending(sort)
+    by_path = sorted(candidates, key=lambda c: c.rel)
+    placed = [c for c in by_path if _sort_figure(c, sort) is not None]
+    unplaced = [c for c in by_path if _sort_figure(c, sort) is None]
+    # A reversed sort is still stable, so ties keep their path order.
+    placed.sort(key=lambda c: _sort_figure(c, sort), reverse=descending)
+    return placed + unplaced
 
 
 # The views the selection screen offers, in the order the view key cycles them

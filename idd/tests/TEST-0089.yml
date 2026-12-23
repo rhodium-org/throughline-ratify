@@ -1,0 +1,16 @@
+uid: TEST-0089
+type: test
+status: proposed
+title: 'Tests of SR-0102: each candidate says whether it is all ratified, or what
+  percentage is still to be'
+text: The shipped pytest suite checks SR-0102 with the test functions this item lists.
+normative: false
+links:
+- target: SR-0102
+  type: verifies
+  stamp: sha256:3f414c447766034ed23f5ae5fc5962726634147ab65134e077757371a899ad6d
+attrs:
+  checks: |-
+    tests/test_picker_orders_and_completeness.py::test_the_percentage_left
+    tests/test_picker_orders_and_completeness.py::test_only_a_graph_that_is_all_ratified_is_ticked
+  origin: ai

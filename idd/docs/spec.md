@@ -1383,7 +1383,7 @@ with an empty right-hand column is a requirement nothing yet delivers.
 | UR-0011 | The published distribution passes the suite it ships | SR-0040, SR-0041, SR-0055 |
 | UR-0012 | The requirements this tool is built to can be read, and read whole | SR-0042 |
 | UR-0013 | Choose which graph to open when the path I give holds more than one | SR-0045, SR-0047, SR-0048, SR-0091 |
-| UR-0014 | Tell me enough about each graph to choose between them | SR-0050, SR-0051, SR-0052, SR-0068, SR-0069, SR-0092, SR-0093, SR-0094, SR-0095 |
+| UR-0014 | Tell me enough about each graph to choose between them | SR-0050, SR-0051, SR-0052, SR-0068, SR-0069, SR-0092, SR-0093, SR-0094, SR-0095, SR-0101, SR-0102 |
 | UR-0015 | Tell me what changed when a signature no longer covers the wording | SR-0053, SR-0056 |
 | UR-0016 | Upgrading throughline does not cost me a new cockpit | SR-0057, SR-0058, SR-0059, SR-0060, SR-0081 |
 | UR-0017 | A screen left open does not sign wording I was not shown | SR-0061, SR-0062, SR-0067, SR-0070, SR-0071 |
@@ -1504,4 +1504,6 @@ checked by a workflow or a document, or not at all.
 | SR-0098 | The install instructions survive an operating system's Python upgrade | — |
 | SR-0099 | Every supported Python minor release is tested and declared | — |
 | SR-0100 | The worklist can be ordered by when each item was last signed, newest first | TEST-0087 |
+| SR-0101 | The candidates can also be ordered by name or by number of items, and any order can be reversed | TEST-0088 |
+| SR-0102 | Each candidate says whether it is all ratified, or what percentage is still to be | TEST-0089 |
 <!-- tl:end -->

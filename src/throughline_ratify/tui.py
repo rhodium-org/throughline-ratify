@@ -1430,7 +1430,8 @@ _PICKER_CHROME = _PICKER_TOP + 1   # the rows above the list, plus the footer
 
 
 def _picker_status(candidate: core.Candidate) -> str:
-    """What a row says about its graph beyond its name and path.
+    """How far a row's graph has been signed off (SR-0050), ticked only where that
+    is all of it (SR-0102).
 
     A candidate that could not be read says so, in place of the figure it has
     none of, and stays a row like any other (SR-0051). Its reason is prose and
@@ -1439,16 +1440,28 @@ def _picker_status(candidate: core.Candidate) -> str:
         return _UNREADABLE
     if not candidate.described:
         return ""
-    return f"\u2713 {candidate.ratified}/{candidate.gradable} ratified"
+    mark = "\u2713" if candidate.percent_left == 0 else " "
+    return f"{mark} {candidate.ratified}/{candidate.gradable} ratified"
+
+
+def _picker_left(candidate: core.Candidate) -> str:
+    """What the figure on a row comes to: all ratified, or the percentage still to
+    be (SR-0102). Empty where the graph has no figure."""
+    if candidate.error or not candidate.described:
+        return ""
+    left = candidate.percent_left
+    if left is None:
+        return "no items"
+    return "all done" if left == 0 else f"{left}% left"
 
 
 # The selection screen's legend, widest first; the first that fits is drawn.
 # Moving and opening are left out before anything else, as the arrows and Enter
 # are the keys a reviewer tries first; leaving is never left out (SR-0073 holds the worklist to the same).
 _PICKER_FOOTERS = (
-    " \u2191\u2193/jk move \u2502 / filter \u2502 s sort \u2502 v view \u2502 f favourite"
+    " \u2191\u2193/jk move \u2502 / filter \u2502 s sort \u2502 I reverse \u2502 v view \u2502 f favourite"
     " \u2502 R reload \u2502 enter open \u2502 q leave without opening",
-    " / filter \u2502 s sort \u2502 v view \u2502 f favourite \u2502 R reload"
+    "/ filter \u2502 s/I sort \u2502 v view \u2502 f favourite \u2502 R reload"
     " \u2502 q leave without opening",
 )
 
@@ -1515,13 +1528,16 @@ class _Picker:
                  reload=None, note: str = "", several: bool = False,
                  favourites: core.Favourites | None = None,
                  view: str | None = None, filter: str = "",
-                 kept: core.Assessments | None = None) -> None:
+                 kept: core.Assessments | None = None,
+                 descending: bool | None = None) -> None:
         self.scr = stdscr
         # Where figures read while the screen is up are kept (SR-0095).
         self.kept = kept
         # Kept for the sitting by the chooser, as the view is (SR-0093).
         self.filter = filter
         self.sort = sort
+        self.descending = (core.starts_descending(sort) if descending is None
+                           else descending)
         # ``reload`` returns the candidates as they now stand on disk (SR-0068).
         self._reload = reload
         self.note = note
@@ -1532,7 +1548,7 @@ class _Picker:
             self.favourites.load()
         except core.FavouritesError as exc:
             self.note = f"{note} \u2502 {exc}" if note else str(exc)
-        self.found = core.sort_candidates(candidates, sort)
+        self.found = self._ordered(candidates)
         # Opened on the favourites where there are any to show (SR-0090).
         if view is None:
             view = "favourites" if any(c.root in self.favourites.roots
@@ -1543,6 +1559,9 @@ class _Picker:
         # back to it, so the next graph is one key away (SR-0064).
         self.pos = next((i for i, c in enumerate(self.candidates) if c.root == at), 0)
         self.top = 0
+
+    def _ordered(self, candidates: list[core.Candidate]) -> list[core.Candidate]:
+        return core.sort_candidates(candidates, self.sort, self.descending)
 
     def _in_view(self) -> list[core.Candidate]:
         return core.matching(core.in_view(self.found, self.view, self.favourites.roots),
@@ -1583,6 +1602,8 @@ class _Picker:
                     return self.candidates[self.pos]
             elif ch in (ord("s"), ord("S")):
                 self.resort()
+            elif ch == ord("I"):
+                self.reverse()
             elif ch == ord("v"):
                 self.next_view()
             elif ch == ord("/"):
@@ -1598,13 +1619,22 @@ class _Picker:
                 return None
 
     def resort(self) -> None:
-        """Show the same candidates in the next order (SR-0052), keeping the
-        highlight on the graph it was on rather than on the row number it
-        happened to occupy."""
+        """Show the same candidates in the next order (SR-0052), in the direction
+        that order starts in (SR-0101), keeping the highlight on the graph it was
+        on rather than on the row number it happened to occupy."""
         self.sort = core.PICKER_SORTS[
             (core.PICKER_SORTS.index(self.sort) + 1) % len(core.PICKER_SORTS)]
+        self.descending = core.starts_descending(self.sort)
+        self._reorder()
+
+    def reverse(self) -> None:
+        """Turn the order in force round (SR-0101)."""
+        self.descending = not self.descending
+        self._reorder()
+
+    def _reorder(self) -> None:
         held = self._held()
-        self.found = core.sort_candidates(self.found, self.sort)
+        self.found = self._ordered(self.found)
         self._relist(held)
 
     def next_view(self) -> None:
@@ -1651,9 +1681,8 @@ class _Picker:
         held = self._held()
         fresh = iter(core.describe_candidates(
             [c for c in self.found if c.root in changed], kept=self.kept))
-        self.found = core.sort_candidates(
-            [next(fresh) if c.root in changed else c for c in self.found],
-            self.sort)
+        self.found = self._ordered(
+            [next(fresh) if c.root in changed else c for c in self.found])
         self._relist(held)
         self.note = "the list changed on disk and has been reloaded"
 
@@ -1663,7 +1692,7 @@ class _Picker:
         the highlight stays on the row it occupied, or the last row if the list
         is now shorter."""
         held = self._held()
-        self.found = core.sort_candidates(self._reload(), self.sort)
+        self.found = self._ordered(self._reload())
         self._relist(held)
         self.note = "reloaded from disk"
 
@@ -1674,7 +1703,8 @@ class _Picker:
         _safe_addstr(self.scr, 0, 0, f" tl-ratify {__version__} \u2502 choose a project",
                      _attr("header", bold=True))
         where = "the paths you gave" if self.several else "the path you gave"
-        state = (f"sort:{self.sort} \u2502 view:{core.VIEW_NAMES[self.view]} "
+        arrow = "\u2193" if self.descending else "\u2191"
+        state = (f"sort:{self.sort}{arrow} \u2502 view:{core.VIEW_NAMES[self.view]} "
                  f"{len(self.candidates)}/{len(self.found)}")
         if self.filter:
             state += f" \u2502 filter:{self.filter}"
@@ -1729,7 +1759,12 @@ class _Picker:
         # figure needs, since an unreadable graph shows a mark, not its reason.
         name_width = min(max((len(c.name) for c in self.candidates), default=0),
                          max(8, w // 3))
-        status_width = max((len(_picker_status(c)) for c in self.candidates), default=0)
+        # The figure column holds the figure and what it comes to (SR-0102), each
+        # lined up down the list.
+        figure_width = max((len(_picker_status(c)) for c in self.candidates), default=0)
+        statuses = [f"{_picker_status(c).ljust(figure_width)}  {_picker_left(c)}".rstrip()
+                    for c in self.candidates]
+        status_width = max(map(len, statuses), default=0)
         # marker, star, a space, the name, two spaces, the figure, two spaces
         path_width = w - 1 - (2 + 1 + name_width + 2 + status_width + 2) - 1
         for i in range(height):
@@ -1744,7 +1779,7 @@ class _Picker:
                 _hline(self.scr, y, 0, w, _attr("sel"))
             marker = "\u25b8" if selected else " "
             star = "\u2605" if c.root in self.favourites.roots else " "
-            status = _picker_status(c).ljust(status_width)
+            status = statuses[idx].ljust(status_width)
             name = _cut(c.name, name_width).ljust(name_width)
             _safe_addstr(self.scr, y, 1,
                          f"{marker}{star} {name}  {status}  {_cut_start(c.rel, path_width)}",
@@ -1801,6 +1836,7 @@ class ProjectChooser:
         # Each graph's figure, kept between askings and between runs (SR-0095).
         self.kept = core.Assessments()
         self.sort = core.PICKER_SORTS[0]
+        self.descending: bool | None = None    # the order's own, until I (SR-0101)
         # Settled by the first asking, then kept for the sitting (SR-0090).
         self.view: str | None = None
         self.filter = ""
@@ -1834,10 +1870,11 @@ class ProjectChooser:
         picker = _Picker(stdscr, _read(), sort=self.sort, at=self.last, reload=_reload,
                          note=self.note, several=self.several,
                          favourites=self.favourites, view=self.view, filter=self.filter,
-                         kept=self.kept)
+                         kept=self.kept, descending=self.descending)
         self.note = ""
         chosen = picker.choose()
         self.sort = picker.sort
+        self.descending = picker.descending
         self.view = picker.view
         self.filter = picker.filter
         if chosen is not None:
