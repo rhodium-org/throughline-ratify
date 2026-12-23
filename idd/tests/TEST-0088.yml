@@ -1,6 +1,6 @@
 uid: TEST-0088
 type: test
-status: proposed
+status: ratified
 title: 'Tests of SR-0101: the candidates can also be ordered by name or by number
   of items, and any order can be reversed'
 text: The shipped pytest suite checks SR-0101 with the test functions this item lists.
@@ -21,3 +21,14 @@ attrs:
     tests/test_picker_orders_and_completeness.py::test_the_direction_is_kept_for_the_sitting
     tests/test_picker_orders_and_completeness.py::test_the_footer_names_the_reverse_key
   origin: ai
+ratifications:
+- by: Henry Grech-Cini
+  at: '2026-12-23T13:49:58Z'
+  fingerprint: sha256:0fd938013eaa8eff638f217b309104e81e8a3471564a351cb259364348b0ba4f
+  content:
+    type: test
+    text: The shipped pytest suite checks SR-0101 with the test functions this item
+      lists.
+    normative: false
+    derived: false
+    attrs: {}

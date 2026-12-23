@@ -1,6 +1,6 @@
 uid: TEST-0089
 type: test
-status: proposed
+status: ratified
 title: 'Tests of SR-0102: each candidate says whether it is all ratified, or what
   percentage is still to be'
 text: The shipped pytest suite checks SR-0102 with the test functions this item lists.
@@ -14,3 +14,14 @@ attrs:
     tests/test_picker_orders_and_completeness.py::test_the_percentage_left
     tests/test_picker_orders_and_completeness.py::test_only_a_graph_that_is_all_ratified_is_ticked
   origin: ai
+ratifications:
+- by: Henry Grech-Cini
+  at: '2026-12-23T13:49:58Z'
+  fingerprint: sha256:138eec32315aa3de18a3896de543c6e5b625dd4cfd0230dd9b035d186e207934
+  content:
+    type: test
+    text: The shipped pytest suite checks SR-0102 with the test functions this item
+      lists.
+    normative: false
+    derived: false
+    attrs: {}

@@ -1,6 +1,6 @@
 uid: SR-0102
 type: system_requirement
-status: proposed
+status: ratified
 title: Each candidate says whether it is all ratified, or what percentage is still
   to be
 text: Beside its ratification figure, each row of the selection screen shall say
@@ -28,3 +28,18 @@ links:
   stamp: sha256:8ffadcb67f24ec23acb959f0e0fca2e892a98a4f24404f64830cafc4b28186bf
 attrs:
   origin: ai
+ratifications:
+- by: Henry Grech-Cini
+  at: '2026-12-23T13:49:57Z'
+  fingerprint: sha256:3f414c447766034ed23f5ae5fc5962726634147ab65134e077757371a899ad6d
+  content:
+    type: system_requirement
+    text: Beside its ratification figure, each row of the selection screen shall
+      say whether every item that can be signed off has been, or else what percentage
+      of them is still to be. A tick shall mark a row only where all are signed off.
+      The percentage shall be a whole number, and shall be neither 0 while any item
+      is outstanding nor 100 while any is signed off. A graph with no item that can
+      be signed off shall say so, and shall not be marked as all ratified.
+    normative: true
+    derived: false
+    attrs: {}
