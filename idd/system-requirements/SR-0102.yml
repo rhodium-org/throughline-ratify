@@ -1,0 +1,45 @@
+uid: SR-0102
+type: system_requirement
+status: ratified
+title: Each candidate says whether it is all ratified, or what percentage is still
+  to be
+text: Beside its ratification figure, each row of the selection screen shall say
+  whether every item that can be signed off has been, or else what percentage of
+  them is still to be. A tick shall mark a row only where all are signed off. The
+  percentage shall be a whole number, and shall be neither 0 while any item is outstanding
+  nor 100 while any is signed off. A graph with no item that can be signed off shall
+  say so, and shall not be marked as all ratified.
+rationale: 'Asked for by the operator on 23 December 2026. Every row carried a tick,
+  including 38/41 and 0/0, so the tick told the reviewer nothing and finding the
+  graphs with work left meant comparing two numbers on each row. Plain rounding would
+  call 1 outstanding of 300 0% left, which reads as finished. Said in words as well
+  as by the mark, so it does not depend on colour. Who pays: a narrow screen gives
+  the path column fewer cells.'
+normative: true
+links:
+- target: UR-0014
+  type: derives_from
+  stamp: sha256:4d8a7e1e07eafda04c8fc12161c9567cba596c2cee9145438adc442009d5843b
+- target: SR-0050
+  type: relates
+  stamp: sha256:29432be43f12d8c9d0bc2df4cbb26b99b52184bfad504004814475f84fa71e06
+- target: SR-0092
+  type: relates
+  stamp: sha256:8ffadcb67f24ec23acb959f0e0fca2e892a98a4f24404f64830cafc4b28186bf
+attrs:
+  origin: ai
+ratifications:
+- by: Henry Grech-Cini
+  at: '2026-12-23T13:49:57Z'
+  fingerprint: sha256:3f414c447766034ed23f5ae5fc5962726634147ab65134e077757371a899ad6d
+  content:
+    type: system_requirement
+    text: Beside its ratification figure, each row of the selection screen shall
+      say whether every item that can be signed off has been, or else what percentage
+      of them is still to be. A tick shall mark a row only where all are signed off.
+      The percentage shall be a whole number, and shall be neither 0 while any item
+      is outstanding nor 100 while any is signed off. A graph with no item that can
+      be signed off shall say so, and shall not be marked as all ratified.
+    normative: true
+    derived: false
+    attrs: {}

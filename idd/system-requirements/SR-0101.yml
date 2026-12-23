@@ -1,0 +1,55 @@
+uid: SR-0101
+type: system_requirement
+status: ratified
+title: The candidates can also be ordered by name or by number of items, and any
+  order can be reversed
+text: 'In addition to the orders SR-0052 names, the selection screen shall let the
+  reviewer list the candidates by project name, ignoring case, or by the number of
+  their own items that can be signed off, using the same sort key. A second key,
+  I, shall reverse the order in force. An order chosen with the sort key shall start
+  in its own direction: path and name ascending; most outstanding, most items and
+  most recently changed first. The screen shall name the direction beside the order.
+  Whichever the direction, candidates that tie shall be listed by path ascending,
+  and a candidate without the figure the order needs shall come last. The direction
+  shall be kept for the sitting as the order is, and shall not be remembered between
+  runs.'
+rationale: 'Asked for by the operator on 23 December 2026 over a tree of thirteen
+  graphs: sort by name, by items outstanding and by number of items, ascending and
+  descending. Outstanding already existed. The number of items is the second half
+  of the figure on the row, so the order can be checked against what is shown. I
+  is the key htop uses to invert its sort. Rejected, a separate entry in the cycle
+  for each direction: ten presses to come round. Rejected, letting a graph that cannot
+  be read count as zero: ascending would then head the list with broken graphs. Who
+  pays: the reviewer who cycles past two more orders to come back to path.'
+normative: true
+links:
+- target: UR-0014
+  type: derives_from
+  stamp: sha256:4d8a7e1e07eafda04c8fc12161c9567cba596c2cee9145438adc442009d5843b
+- target: SR-0052
+  type: relates
+  stamp: sha256:2db9dac8baddb77b411ff1a9c3229edd1c0892e36cb179f262dc2dd196802cef
+- target: SR-0064
+  type: relates
+  stamp: sha256:9c44e893043255f8ef4c0826cacdbcd7ec9981f48ea854280548783e8c424ac7
+attrs:
+  origin: ai
+ratifications:
+- by: Henry Grech-Cini
+  at: '2026-12-23T13:49:56Z'
+  fingerprint: sha256:b79d64a7653b9746f78e9d7c876becb1c1fa6392f79e454d0a4b69cd23e92fb7
+  content:
+    type: system_requirement
+    text: 'In addition to the orders SR-0052 names, the selection screen shall let
+      the reviewer list the candidates by project name, ignoring case, or by the
+      number of their own items that can be signed off, using the same sort key.
+      A second key, I, shall reverse the order in force. An order chosen with the
+      sort key shall start in its own direction: path and name ascending; most outstanding,
+      most items and most recently changed first. The screen shall name the direction
+      beside the order. Whichever the direction, candidates that tie shall be listed
+      by path ascending, and a candidate without the figure the order needs shall
+      come last. The direction shall be kept for the sitting as the order is, and
+      shall not be remembered between runs.'
+    normative: true
+    derived: false
+    attrs: {}

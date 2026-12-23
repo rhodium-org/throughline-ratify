@@ -475,7 +475,7 @@ def test_nothing_is_indicated_when_the_whole_list_is_on_screen(pick):
 def test_a_row_says_how_far_its_graph_has_been_signed_off(multi_project, pick):
     described = core.describe_candidates(core.discover_projects(multi_project))
     scr, _ = pick(described, [ord("q")])
-    assert "\u2713 4/11 ratified" in scr.painted()
+    assert "4/11 ratified" in scr.painted()
 
 
 def test_the_figure_on_the_row_is_the_one_the_cockpit_shows(multi_project):
@@ -644,7 +644,7 @@ def test_s_cycles_the_order_and_names_the_one_in_force(pick):
     assert "sort:outstanding" in scr.painted()
     scr, _ = pick(_graphs(3), [ord("s"), ord("s"), ord("q")])
     assert "sort:recent" in scr.painted()
-    scr, _ = pick(_graphs(3), [ord("s")] * 3 + [ord("q")])
+    scr, _ = pick(_graphs(3), [ord("s")] * len(core.PICKER_SORTS) + [ord("q")])
     assert "sort:path" in scr.painted()
 
 
